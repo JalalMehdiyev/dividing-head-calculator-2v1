@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bölücü Baş Kalkulyatoru</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Unbounded:wght@400;700&display=swap');
+
+  :root {
+    --bg: #0f0f0f;
+    --surface: #1a1a1a;
+    --surface2: #222;
+    --border: #333;
+    --accent: #e8b84b;
+    --accent2: #c49a2e;
+    --text: #f0ece0;
+    --muted: #888;
+    --success: #4caf7d;
+    --radius: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 16px;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  header h1 {
+    font-family: 'Unbounded', sans-serif;
+    font-size: clamp(18px, 4vw, 28px);
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: -0.5px;
+    line-height: 1.2;
+  }
+
+  header p {
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    width: 100%;
+    max-width: 520px;
+    margin-bottom: 20px;
+  }
+
+  .card label {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 10px;
+  }
+
+  .input-row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+
+  input[type="number"] {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 28px;
+    font-weight: 700;
+    padding: 14px 18px;
+    outline: none;
+    transition: border-color 0.2s;
+    -moz-appearance: textfield;
+  }
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+  input[type="number"]:focus { border-color: var(--accent); }
+
+  button#calcBtn {
+    background: var(--accent);
+    color: #000;
+    border: none;
+    border-radius: var(--radius);
+    font-family: 'Unbounded', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 14px 22px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    white-space: nowrap;
+  }
+  button#calcBtn:hover { background: var(--accent2); }
+  button#calcBtn:active { transform: scale(0.97); }
+
+  .quick-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .quick-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    padding: 6px 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .quick-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .result-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    width: 100%;
+    max-width: 520px;
+    display: none;
+  }
+
+  .result-card.show { display: block; }
+
+  .result-label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 16px;
+  }
+
+  .answer-box {
+    background: var(--surface2);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    padding: 18px 20px;
+    margin-bottom: 16px;
+    line-height: 1.8;
+    font-size: 15px;
+  }
+
+  .answer-box .highlight {
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 17px;
+  }
+
+  .answer-box .action {
+    color: var(--success);
+    font-weight: 700;
+  }
+
+  .detail-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+  }
+  .detail-row:last-child { border-bottom: none; }
+  .detail-row .dk { color: var(--muted); }
+  .detail-row .dv { color: var(--text); font-weight: 700; }
+
+  .disk-info {
+    margin-top: 16px;
+    padding: 14px;
+    background: var(--surface2);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+  }
+
+  .disk-dots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 10px;
+  }
+
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--border);
+    transition: background 0.2s;
+  }
+
+  .dot.active { background: var(--accent); }
+  .dot.step { background: var(--success); }
+
+  .no-result {
+    color: #e05555;
+    font-size: 13px;
+    padding: 14px;
+    background: rgba(224,85,85,0.08);
+    border: 1px solid rgba(224,85,85,0.2);
+    border-radius: var(--radius);
+  }
+
+  footer {
+    margin-top: 32px;
+    font-size: 11px;
+    color: var(--muted);
+    text-align: center;
+    letter-spacing: 0.5px;
+  }
+
+  .disk-label {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Bölücü Baş<br>Kalkulyatoru</h1>
+  <p>Ötürmə nisbəti: 420 fırlanma = 360°</p>
+</header>
+
+<div class="card">
+  <label>Neçə dəlik açmaq istəyirsiniz?</label>
+  <div class="input-row">
+    <input type="number" id="delikInput" min="2" max="500" placeholder="36" autofocus>
+    <button id="calcBtn" onclick="hesabla()">Hesabla</button>
+  </div>
+  <div class="quick-btns">
+    <span style="font-size:11px;color:var(--muted);align-self:center;">Tez seçim:</span>
+    <button class="quick-btn" onclick="setVal(3)">3</button>
+    <button class="quick-btn" onclick="setVal(4)">4</button>
+    <button class="quick-btn" onclick="setVal(5)">5</button>
+    <button class="quick-btn" onclick="setVal(6)">6</button>
+    <button class="quick-btn" onclick="setVal(8)">8</button>
+    <button class="quick-btn" onclick="setVal(10)">10</button>
+    <button class="quick-btn" onclick="setVal(12)">12</button>
+    <button class="quick-btn" onclick="setVal(18)">18</button>
+    <button class="quick-btn" onclick="setVal(24)">24</button>
+    <button class="quick-btn" onclick="setVal(36)">36</button>
+    <button class="quick-btn" onclick="setVal(48)">48</button>
+    <button class="quick-btn" onclick="setVal(72)">72</button>
+  </div>
+</div>
+
+<div class="result-card" id="resultCard">
+  <div class="result-label" id="resultLabel">Nəticə</div>
+  <div id="resultContent"></div>
+</div>
+
+<footer>Diskdəki cərgələr: 39 · 46 · 55 · 63 · 68 · 75 · 90 <br>Made by Jalal Mehdiyev</footer>
+
+<script>
+const NISBET = 420;
+const DISKLER = [39, 46, 55, 63, 68, 75, 90];
+
+function gcd(a, b) { return b === 0 ? a : gcd(b, a % b); }
+
+function setVal(n) {
+  document.getElementById('delikInput').value = n;
+  hesabla();
+}
+
+document.getElementById('delikInput').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') hesabla();
+});
+
+function hesabla() {
+  const n = parseInt(document.getElementById('delikInput').value);
+  const card = document.getElementById('resultCard');
+  const content = document.getElementById('resultContent');
+  const label = document.getElementById('resultLabel');
+
+  card.classList.add('show');
+
+  if (!n || n < 2) {
+    content.innerHTML = '<div class="no-result">Zəhmət olmasa 2 və ya daha böyük bir rəqəm daxil edin.</div>';
+    return;
+  }
+
+  // Exact integer solution
+  if (NISBET % n === 0) {
+    const tam = NISBET / n;
+    label.textContent = `${n} dəlik üçün nəticə`;
+    content.innerHTML = `
+      <div class="answer-box">
+        <span class="action">✓ Tam dəqiq həll:</span><br><br>
+        <span class="highlight">${tam} tam dövr</span> fırla və növbəti dəlik üçün yenidən başla.<br><br>
+        İstənilən cərgəni istifadə edə bilərsiniz.
+      </div>
+      <div class="detail-row"><span class="dk">Dəlik sayı</span><span class="dv">${n}</span></div>
+      <div class="detail-row"><span class="dk">Lazım olan fırlanma</span><span class="dv">${tam} tam dövr</span></div>
+      <div class="detail-row"><span class="dk">Dəqiqlik</span><span class="dv" style="color:var(--success)">100% dəqiq</span></div>
+    `;
+    return;
+  }
+
+  // Find best match using available disks
+  const exact = NISBET / n;
+  const tam = Math.floor(exact);
+  const qaliq = exact - tam;
+
+  let best = null;
+  let bestErr = 999;
+
+  for (const disk of DISKLER) {
+    for (let step = 1; step < disk; step++) {
+      const ratio = step / disk;
+      const err = Math.abs(ratio - qaliq);
+      if (err < bestErr) {
+        bestErr = err;
+        best = { disk, step, tam, err };
+      }
+    }
+  }
+
+  const dereceErr = bestErr * (360 / n);
+  const daqiq = dereceErr < 0.01;
+  const qebulEdilen = dereceErr < 0.5;
+
+  label.textContent = `${n} dəlik üçün nəticə`;
+
+  // Find disk index (cərgə number)
+  const cergeNo = DISKLER.indexOf(best.disk) + 1;
+
+  let dots = '';
+  for (let i = 1; i <= best.disk; i++) {
+    let cls = 'dot';
+    if (i === best.step) cls += ' step';
+    else if (i % best.step === 0 && i <= best.disk) cls += ' active';
+    dots += `<div class="${cls}" title="Dəlik ${i}"></div>`;
+  }
+
+  content.innerHTML = `
+    <div class="answer-box">
+      <span class="highlight">${cergeNo}-ci cərgədə</span> (${best.disk} dəlikli)<br>
+      <span class="highlight">${best.tam} dəfə</span> tam fırla<br>
+      və <span class="highlight">${best.step}-ci dəliyə</span> qoy<br><br>
+      <span class="action">→ Deş!</span>
+    </div>
+
+    <div class="detail-row"><span class="dk">Dəlik sayı</span><span class="dv">${n}</span></div>
+    <div class="detail-row"><span class="dk">Lazım olan fırlanma</span><span class="dv">${exact.toFixed(6)}</span></div>
+    <div class="detail-row"><span class="dk">İstifadə edilən cərgə</span><span class="dv">${cergeNo}-ci (${best.disk} dəlikli)</span></div>
+    <div class="detail-row"><span class="dk">Tam dövr</span><span class="dv">${best.tam}</span></div>
+    <div class="detail-row"><span class="dk">Əlavə addım</span><span class="dv">${best.step} / ${best.disk} dəlik</span></div>
+    <div class="detail-row"><span class="dk">Xəta (dərəcə)</span><span class="dv" style="color:${daqiq ? 'var(--success)' : qebulEdilen ? 'var(--accent)' : '#e05555'}">${dereceErr.toFixed(4)}°</span></div>
+
+    <div class="disk-info">
+      <div class="disk-label">${best.disk} dəlikli cərgə — hər ${best.step}-ci dəlik işarələnib</div>
+      <div class="disk-dots">${dots}</div>
+    </div>
+
+    ${!qebulEdilen ? '<div class="no-result" style="margin-top:14px">⚠ Bu dəlik sayı üçün mövcud disklərdə dəqiq həll yoxdur. Xəta böyükdür.</div>' : ''}
+  `;
+}
+</script>
+</body>
+</html>
